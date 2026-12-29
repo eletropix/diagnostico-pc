@@ -1,8 +1,21 @@
 using System;using System.Collections.Generic;using System.Drawing;using System.IO;using System.Linq;using System.Media;using System.Text;using System.Threading;using System.Windows.Forms;
 namespace HardTest{
+/// <summary>Página que trata a roda do rato (devolve true se a usou).</summary>
+public interface IWheel{bool Wheel(int d,Point scr);}
 public abstract class Page:Panel{public string Key;protected Page(){BackColor=UI.Bg;DoubleBuffered=true;Dock=DockStyle.Fill;Visible=false;}public virtual void Tick(){}public virtual void Shown2(){}
-  protected string Title="",Icon="",Sub="";protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);UI.Icon(e.Graphics,Icon,UI.Acc,UI.S(20),UI.S(18),UI.S(20));var w=Tr.MeasureText(Title,UI.Semi(15f)).Width;UI.T(e.Graphics,Title,UI.Semi(15f),UI.Ink,new Rectangle(UI.S(50),UI.S(10),w+UI.S(10),UI.S(36)));}
-  protected override void OnResize(EventArgs e){base.OnResize(e);if(Width>100&&Height>100)Lay();Invalidate();}protected virtual void Lay(){}}
+  protected string Title="",Icon="",Sub="";protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);UI.Icon(e.Graphics,Icon,UI.Acc,UI.S(20),UI.S(18),UI.S(20));var w=Tr.MeasureText(Lang.T(Title)??"",UI.Semi(15f)).Width+UI.S(10);if(titleMax>0&&w>titleMax)w=titleMax;if(w>=Math.Min(UI.S(90),Tr.MeasureText(Lang.T(Title)??"",UI.Semi(15f)).Width))UI.T(e.Graphics,Title,UI.Semi(15f),UI.Ink,new Rectangle(UI.S(50),UI.S(10),w,UI.S(36)),TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);}
+  protected override void OnResize(EventArgs e){base.OnResize(e);if(Width>100&&Height>100)Relay();Invalidate();}
+  protected override void OnVisibleChanged(EventArgs e){base.OnVisibleChanged(e);if(Visible&&Width>100&&Height>100){Relay();Invalidate();}}
+  protected virtual void Lay(){}
+  /* janela estreita: os botões do topo não podem tapar o título; ficam mais estreitos e, se não chegar, o título leva reticências */
+  readonly Dictionary<Btn,int[]> natW=new Dictionary<Btn,int[]>();int titleMax;
+  void Relay(){foreach(var kv in natW)if(kv.Key.Width==kv.Value[1])kv.Key.Width=kv.Value[0];natW.Clear();Lay();titleMax=0;
+    var top=Controls.OfType<Control>().Where(c=>c.Visible&&c.Top>=0&&c.Top<UI.S(30)&&c.Bottom<=UI.S(52)&&c.Width<Width/2).OrderBy(c=>c.Left).ToList();if(top.Count==0)return;
+    int tw=Tr.MeasureText(Lang.T(Title)??"",UI.Semi(15f)).Width+UI.S(50)+UI.S(18);if(top[0].Left>=tw)return;
+    var bs=top.OfType<Btn>().ToList();if(bs.Count==top.Count&&bs.Count>0){int right=bs.Max(b=>b.Right),gap=UI.S(6);
+      foreach(var b in bs){int n=b.Width;b.Width=Math.Min(n,Tr.MeasureText(Lang.T(b.Text)??"",UI.F(9.25f,true)).Width+UI.S(16)+(b.Ico!=null?UI.S(22):0));natW[b]=new[]{n,b.Width};}
+      int x=right;foreach(var b in bs.OrderByDescending(b=>b.Left)){x-=b.Width;b.Left=x;x-=gap;}top[0]=bs.OrderBy(b=>b.Left).First();}
+    titleMax=Math.Max(0,top.Min(c=>c.Left)-UI.S(50)-UI.S(10));}}
 public class TestPage:Page{
   public HwTest X;readonly List<Btn> modes=new List<Btn>(),tabs=new List<Btn>(),acts=new List<Btn>();readonly List<Combo> cb=new List<Combo>();readonly List<Label> lb=new List<Label>();readonly List<Card> cards=new List<Card>();readonly List<Chart> ch=new List<Chart>();readonly List<Func<Snap,double>> cf=new List<Func<Snap,double>>();
   readonly BoxP opt=new BoxP(),det=new BoxP("Diagnóstico"),tb=new BoxP();readonly KV kv=new KV();readonly Label help=new Label(),ph=new Label();readonly Grid grid=new Grid();int tab;St last=St.Parado;DateTime ls;
@@ -17,14 +30,14 @@ public class TestPage:Page{
       case "board":A("Temperatura CPU"," °C",UI.Red,100,s=>s.CpuT);A("Potência CPU"," W",UI.Amb,0,s=>s.CpuP);break;case "bat":A("Nível","%",UI.Grn,100,s=>s.Bat);A("Potência"," W",UI.Amb,0,s=>double.IsNaN(((BatTest)X).Rate)?s.BatW:((BatTest)X).Rate);break;
       case "fake":A("Velocidade"," MB/s",UI.Blu,0,s=>X.State==St.Corre?((FakeTest)X).Speed:double.NaN);break;
       default:A("Temperatura CPU"," °C",UI.Red,100,s=>s.CpuT);A("Temperatura GPU"," °C",UI.Amb,100,s=>s.GpuT);A("Potência CPU"," W",UI.Acc,0,s=>s.CpuP);A("Potência GPU"," W",UI.Blu,0,s=>s.GpuP);break;}
-    ph.Font=UI.Semi(10f);ph.ForeColor=UI.Ink;ph.BackColor=UI.Card;ph.AutoEllipsis=true;help.Text=t.Help;help.Font=UI.F(8.25f);help.ForeColor=UI.Mut;help.BackColor=UI.Card;det.Controls.Add(kv);det.Controls.Add(help);det.Controls.Add(ph);Controls.Add(det);
+    ph.Font=UI.Semi(10f);ph.ForeColor=UI.Ink;ph.BackColor=UI.Card;ph.AutoEllipsis=true;help.Text=t.Help;help.AutoEllipsis=true;help.Font=UI.F(8.25f);help.ForeColor=UI.Mut;help.BackColor=UI.Card;det.Controls.Add(kv);det.Controls.Add(help);det.Controls.Add(ph);Controls.Add(det);
     foreach(var a in t.Acts){var q=a;var b=new Btn(q.Key,(o,e)=>{q.Value();Sync();});acts.Add(b);Controls.Add(b);}
     for(int i=0;i<t.Tables.Count;i++){int k=i;var b=new Btn(t.Tables[i].Title,(o,e)=>{tab=k;foreach(var z in tabs){z.Selected=tabs.IndexOf(z)==tab;z.Invalidate();}Tick();}){Height=UI.S(27)};b.Selected=i==0;tabs.Add(b);tb.Controls.Add(b);}tb.Controls.Add(grid);Controls.Add(tb);Sync();}
   public void Sync(){for(int i=0;i<modes.Count;i++){modes[i].Selected=i==X.Mode;modes[i].Invalidate();}for(int i=0;i<cb.Count;i++){var o=X.Opts[i];if(cb[i].Items.Count!=o.Items.Count||!cb[i].Items.Cast<object>().Select(z=>""+z).SequenceEqual(o.Items)){cb[i].Items.Clear();cb[i].Items.AddRange(o.Items.ToArray());}if(cb[i].Items.Count>0&&cb[i].SelectedIndex!=o.Idx)cb[i].SelectedIndex=o.Idx;cb[i].Enabled=X.State!=St.Corre;}foreach(var b in modes)b.Enabled=X.State!=St.Corre;bool ch=false;for(int i=0;i<cb.Count;i++){bool v=X.Opts[i].On(X.Mode);if(cb[i].Visible!=v||lb[i].Visible!=v){cb[i].Visible=lb[i].Visible=v;ch=true;}}if(ch&&Width>100)Lay();}
   protected override void Lay(){int m=UI.S(18),w=Width-2*m,g=UI.S(9);int x=Width-m;for(int i=modes.Count-1;i>=0;i--){x-=modes[i].Width;modes[i].Location=new Point(x,UI.S(12));x-=UI.S(6);}x-=UI.S(14);for(int i=acts.Count-1;i>=0;i--){x-=acts[i].Width;acts[i].Location=new Point(x,UI.S(12));x-=UI.S(6);}
     int y=UI.S(52);opt.SetBounds(m,y,w,UI.S(44));x=UI.S(12);for(int i=0;i<cb.Count;i++){if(!X.Opts[i].On(X.Mode))continue;lb[i].Location=new Point(x,UI.S(13));x+=Tr.MeasureText(lb[i].Text,lb[i].Font).Width+UI.S(6);cb[i].Location=new Point(x,UI.S(9));x+=cb[i].Width+UI.S(18);}
     y+=UI.S(44)+g;int cw=(w-g*(cards.Count-1))/cards.Count;for(int i=0;i<cards.Count;i++)cards[i].SetBounds(m+i*(cw+g),y,cw,UI.S(62));y+=UI.S(62)+g;
-    int lw=Math.Min(UI.S(300),(int)(w*.31)),h=Height-y-UI.S(12);det.SetBounds(m,y,lw,h);int p=UI.S(12),hh=Math.Min(UI.S(112),h/3);ph.SetBounds(p,UI.S(32),lw-2*p,UI.S(56));kv.SetBounds(p,UI.S(94),lw-2*p,h-UI.S(100)-hh);help.SetBounds(p,h-hh-UI.S(4),lw-2*p,hh);
+    int lw=Math.Min(UI.S(300),(int)(w*.31)),h=Height-y-UI.S(12);det.SetBounds(m,y,lw,h);int p=UI.S(12),hh=Math.Min(UI.S(112),h/3);{int lh=help.Font.Height;if(lh>0)hh=hh/lh*lh;}ph.SetBounds(p,UI.S(32),lw-2*p,UI.S(56));kv.SetBounds(p,UI.S(94),lw-2*p,h-UI.S(100)-hh);help.SetBounds(p,h-hh-UI.S(4),lw-2*p,hh);
     int rx=m+lw+g,rw=w-lw-g;int rows=ch.Count>2?2:1,chh=Math.Max(UI.S(84),Math.Min(UI.S(125),(int)(h*(rows==2?.24:.3))));for(int i=0;i<ch.Count;i++)ch[i].SetBounds(rx+(i%2)*((rw+g)/2),y+(i/2)*(chh+g),ch.Count==1?rw:(rw-g)/2,chh);
     int ty=y+rows*(chh+g);tb.SetBounds(rx,ty,rw,Height-UI.S(12)-ty);x=UI.S(8);foreach(var b in tabs){b.Location=new Point(x,UI.S(7));x+=b.Width+UI.S(4);}grid.SetBounds(UI.S(8),UI.S(40),tb.Width-UI.S(16),Math.Max(10,tb.Height-UI.S(48)));}
   public void Sample(Snap s){for(int i=0;i<ch.Count;i++)ch[i].Add(cf[i](s));}
@@ -42,7 +55,11 @@ public class HomePage:Page{
   public override void Shown2(){string[] k={"cliente","contacto","processo","avaria","notas"};for(int i=0;i<5;i++){var v=Settings.Get(k[i]).Replace("\n","\r\n");if(!f[i][1].Focused&&f[i][1].Text!=v)f[i][1].Text=v;}}
   protected override void Lay(){int m=UI.S(18),g=UI.S(10),w=Width-2*m,y=UI.S(54);rp.Location=new Point(Width-m-rp.Width,UI.S(12));en.Location=new Point((rp.Visible?rp.Left-UI.S(8):Width-m)-en.Width,UI.S(12));go.Location=new Point(en.Left-UI.S(8)-go.Width,UI.S(12));wr.Location=new Point(go.Left-UI.S(8)-wr.Width,UI.S(12));if(ntOn){var xb=piOn?pio:adOn?adm:null;int bw=xb!=null?xb.Width+g:0;nt.SetBounds(m,y,w-bw,UI.S(48));pio.Location=new Point(Width-m-pio.Width,y+UI.S(8));adm.Location=new Point(Width-m-adm.Width,y+UI.S(8));y+=UI.S(48)+g;}
     int lw=(int)(w*.58),h=Height-y-UI.S(14);a.SetBounds(m,y,lw,h);kv.SetBounds(UI.S(14),UI.S(34),lw-UI.S(28),h-UI.S(42));int rx=m+lw+g,rw=w-lw-g,ch=UI.S(106);b.SetBounds(rx,y,rw,h-ch-g);c.SetBounds(rx,y+h-ch,rw,ch);
-    var nw=b.Controls["nw"];nw.Height=UI.S(26);nw.Location=new Point(rw-nw.Width-UI.S(10),UI.S(6));int yy=UI.S(38),mh=Math.Max(UI.S(36),(b.Height-UI.S(38+48*3+22*2+14))/2);foreach(var x in f){x[0].Location=new Point(UI.S(14),yy);x[1].SetBounds(UI.S(14),yy+UI.S(19),rw-UI.S(28),((TextBox)x[1]).Multiline?mh:UI.S(24));yy=x[1].Bottom+UI.S(6);}
+    var nw=b.Controls["nw"];nw.Height=UI.S(26);nw.Location=new Point(rw-nw.Width-UI.S(10),UI.S(6));int yy=UI.S(38),mh=Math.Max(UI.S(36),(b.Height-UI.S(38+48*3+22*2+14))/2);if(f.Count==5&&b.Height<UI.S(315)){   /* janela baixa: duas colunas, para as Observações não ficarem escondidas */
+      int c2=(rw-UI.S(38))/2,x2=UI.S(24)+c2;int[][] at={new[]{UI.S(14),0},new[]{x2,0},new[]{UI.S(14),1},new[]{UI.S(14),2},new[]{x2,2}};
+      int mh2=Math.Max(UI.S(24),b.Height-UI.S(38+49*2+19+10));
+      for(int i=0;i<5;i++){int ry=UI.S(38)+at[i][1]*UI.S(49);f[i][0].Location=new Point(at[i][0],ry);f[i][1].SetBounds(at[i][0],ry+UI.S(19),i==2?rw-UI.S(28):c2,((TextBox)f[i][1]).Multiline?mh2:UI.S(24));}}
+    else foreach(var x in f){x[0].Location=new Point(UI.S(14),yy);x[1].SetBounds(UI.S(14),yy+UI.S(19),rw-UI.S(28),((TextBox)x[1]).Multiline?mh:UI.S(24));yy=x[1].Bottom+UI.S(6);}
     l1.Location=new Point(UI.S(14),UI.S(38));n1.SetBounds(UI.S(76),UI.S(35),UI.S(62),UI.S(24));l2.Location=new Point(UI.S(158),UI.S(38));n2.SetBounds(UI.S(220),UI.S(35),UI.S(62),UI.S(24));l3.SetBounds(UI.S(14),UI.S(68),rw-UI.S(26),UI.S(34));}
   bool seenP;DateTime shownP=DateTime.MinValue;
   public override void Tick(){if(v!=SysInfo.Ver){v=SysInfo.Ver;lock(SysInfo.Rows)kv.Set(SysInfo.Rows.ToList());}if(Portable.On&&!seenP){if(shownP==DateTime.MinValue)shownP=DateTime.Now;else if((DateTime.Now-shownP).TotalSeconds>45)seenP=true;}

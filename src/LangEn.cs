@@ -4,6 +4,7 @@ namespace HardTest
     public static partial class Lang
     {
         const string Data = @" Confirme o volume do Windows, se o som não está silenciado e se não há auscultadores ligados; num desktop, as colunas têm de estar perto do microfone.	 Check the Windows volume, that sound is not muted and that no headphones are connected; on a desktop, the speakers must be near the microphone.
+ leituras; mínimo e máximo desde a última limpeza.	 readings; minimum and maximum since the last reset.
  não está a correr como administrador.	 is not running as administrator.
  sugestão(ões) para propor ao cliente; entram no relatório. As ranhuras livres e o máximo de memória vêm da BIOS: confirme antes de encomendar peças.	 suggestion(s) to offer the customer; they go into the report. Free slots and maximum memory come from the BIOS: check before ordering parts.
  trabalho(s) preso(s) apagado(s); o serviço de impressão foi reiniciado.	 stuck job(s) deleted; the print service was restarted.
@@ -23,8 +24,10 @@ namespace HardTest
 %: célula fraca ou bateria descalibrada	%: weak cell or uncalibrated battery
 (Texto copiado. A cópia de segurança guarda-o na pasta Sistema.)	(Text copied. The backup saves it in the Sistema folder.)
 (inicie sessão com a conta da subscrição)	(sign in with the subscription account)
+(integrada)	(integrated)
 (introduza a chave ou inicie sessão no Word)	(enter the key or sign in to Word)
 (ligada a USB 3, mas lenta: a pen é que é lenta?)	(connected at USB 3, but slow: is the flash drive itself slow?)
+(partilhada)	(shared)
 (porta USB 3 a funcionar só a USB 2)	(USB 3 port working only at USB 2)
 (registo antigo: já não está instalado)	(old entry: no longer installed)
 (todos iguais)	(all identical)
@@ -823,6 +826,7 @@ Falha de escrita (erro	Write failure (error
 Falha de escrita (erro)	Write failure (error)
 Falha sem padrão claro	Failure without a clear pattern
 Falharam	Failed
+Falhas	Failures
 Falhas e avisos	Failures and warnings
 Falhou	Failed
 Falhou (0x	Failed (0x
@@ -857,6 +861,7 @@ Ficheiros temporários	Temporary files
 Fila com erro	Queue with error
 Fila de impressão desbloqueada	Print queue unblocked
 Fila desbloqueada	Queue unblocked
+Fixada	Locked
 Fontes encontradas	Sources found
 Foram encontrados problemas	Problems were found
 Formato não reconhecido	Format not recognised
@@ -1387,7 +1392,7 @@ Parar a reposição	Stop the restore
 Parar no fim desta tarefa	Stop at the end of this task
 Parar o teste	Stop the test
 Parar reposição	Stop restore
-Parcialmente	Partially
+Parcialmente	Partly
 Parâmetros	Parameters
 Passagem	Pass
 Passagens	Passes
@@ -1731,6 +1736,7 @@ Sem ligação física: ligue o cabo ou o Wi-Fi (veja também a página Drivers	N
 Sem ligação física: ligue o cabo ou o Wi-Fi (veja também a página Drivers)	No physical connection: plug in the cable or turn on Wi-Fi (see also the Drivers page)
 Sem limite	No limit
 Sem microfone	No microphone
+Sem modo de administrador não é possível ler os dumps do Windows. Use Reabrir como administrador, no Início.	Without administrator mode the Windows dumps cannot be read. Use Reopen as administrator, on Home.
 Sem modo de administrador só é possível copiar os dados do utilizador atual. Escolha as pastas, o destino (disco externo ou pen) e carregue em Iniciar cópia	Without administrator mode only the current user's data can be copied. Choose the folders, the destination (external disk or flash drive) and press Start backup
 Sem nome nem logótipo, o relatório sai só com o nome da aplicação. Em baixo fica sempre ""Desenvolvido por EletroPix.pt"".	Without a name or logo, the report only shows the app name. ""Developed by EletroPix.pt"" always stays at the bottom.
 Sem perdas, mas com latência irregular	No losses, but with irregular latency
@@ -2390,6 +2396,7 @@ leitura	read
 leitura final	final read
 leitura(s	reading(s
 leitura(s)	reading(s)
+leituras; mínimo e máximo desde a última limpeza.	readings; minimum and maximum since the last reset.
 lenta	slow
 ler resultado	read result
 licença	licence
@@ -2773,6 +2780,7 @@ solução diferente da primeira (mesma matriz	solution different from the first 
 solução diferente da primeira (mesma matriz)	solution different from the first (same matrix)
 subscrição	subscription
 suporta	supports
+suportado	supported
 suspenda antes o BitLocker e guarde a chave	suspend BitLocker first and save the key
 só de leitura	read-only
 só leitura	read-only

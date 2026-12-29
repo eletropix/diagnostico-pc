@@ -112,7 +112,7 @@ namespace HardTest
     }
 
     /// <summary>Definições: aviso por e-mail no fim dos testes.</summary>
-    public class SettingsPage : Page
+    public class SettingsPage : Page, IWheel
     {
         readonly BoxP mail = new BoxP("Aviso por e-mail no fim dos testes");
         readonly BoxP info = new BoxP("Como funciona");
@@ -178,7 +178,19 @@ namespace HardTest
             eHelp.Text = "Sem nome nem logótipo, o relatório sai só com o nome da aplicação. Em baixo fica sempre \"Desenvolvido por EletroPix.pt\".";
             emp.Controls.AddRange(new Control[] { enL, enT, ecL, ecT, elL, elP, elB, elX, eHelp });
             ShowLogo();
-            Controls.Add(mail); Controls.Add(emp); Controls.Add(info); Controls.Add(tools);
+            body.Controls.Add(mail); body.Controls.Add(emp); body.Controls.Add(info); body.Controls.Add(tools);
+            Controls.Add(body); vs.BackColor = UI.Bg; vs.Moved = v => { off = v; Lay(); }; Controls.Add(vs); vs.BringToFront();
+        }
+
+        // numa janela baixa, o conteúdo desliza (roda do rato ou barra fina à direita) em vez de ficar cortado
+        readonly Panel body = new Panel { BackColor = UI.Bg };
+        readonly SideScroll vs = new SideScroll();
+        int off, offMax;
+        public bool Wheel(int d, Point scr)
+        {
+            if (offMax == 0 || !body.IsHandleCreated) return false;
+            if (!body.ClientRectangle.Contains(body.PointToClient(scr)) && !vs.Bounds.Contains(PointToClient(scr))) return false;
+            off -= d * UI.S(60) / 120; Lay(); return true;
         }
 
         void Save(bool msg)
@@ -248,14 +260,22 @@ namespace HardTest
 
         protected override void Lay()
         {
-            int m = UI.S(18), g = UI.S(10), y = UI.S(54), w = Width - 2 * m, lw = Math.Min(UI.S(620), (int)(w * .6)), h = Height - y - UI.S(14);
+            int m = UI.S(18), g = UI.S(10), w = Width - 2 * m, lw = Math.Min(UI.S(620), (int)(w * .6));
+            body.SetBounds(0, UI.S(54), Width - UI.S(14), Math.Max(1, Height - UI.S(54)));
+            // altura mínima: e-mail (cerca de 430) + empresa (196); abaixo disso desliza
+            int need = UI.S(432 + 196) + g, h = Math.Max(body.Height - UI.S(14), need);
+            offMax = Math.Max(0, h + UI.S(14) - body.Height); off = Math.Max(0, Math.Min(off, offMax));
+            int y = -off;
+            vs.Visible = offMax > 0;
+            if (offMax > 0) { vs.SetBounds(Width - UI.S(13), body.Top, UI.S(9), body.Height); vs.Max = offMax; vs.Off = off; vs.View = body.Height; vs.Invalidate(); }
             mail.SetBounds(m, y, lw, h);
             int th = Math.Min(UI.S(330), h * 55 / 100);
             info.SetBounds(m + lw + g, y, w - lw - g, h - th - g);
             help.SetBounds(UI.S(14), UI.S(36), info.Width - UI.S(28), info.Height - UI.S(46));
             tools.SetBounds(info.Left, info.Bottom + g, info.Width, th);
             drv.Location = new Point(UI.S(14), UI.S(38)); pack.Location = new Point(drv.Right + UI.S(8), UI.S(38));
-            toolTxt.SetBounds(UI.S(14), drv.Bottom + UI.S(12), tools.Width - UI.S(28), tools.Height - drv.Bottom - UI.S(20));
+            if (pack.Right > tools.Width - UI.S(14)) pack.Location = new Point(UI.S(14), drv.Bottom + UI.S(6));   // coluna estreita: um por baixo do outro
+            toolTxt.SetBounds(UI.S(14), pack.Bottom + UI.S(12), tools.Width - UI.S(28), Math.Max(0, tools.Height - pack.Bottom - UI.S(20)));
             int x = UI.S(14), cw = lw - UI.S(28), yy = UI.S(40), half = (cw - UI.S(12)) / 2;
             on.Location = new Point(x, yy); yy += UI.S(32);
             for (int i = 0; i < F.Length; i++)
