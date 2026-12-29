@@ -83,6 +83,15 @@ public class Nav:Dbl{public string Icon,Key;public bool Sel;public Color Dot=Col
     var c=Sel?UI.Ink:UI.SideT;UI.Icon(g,Icon,Sel?UI.Acc:UI.Mut,UI.S(22),(Height-UI.S(16))/2f,UI.S(16));int aw=Width-UI.S(Dot!=Color.Empty?72:54);var nf=UI.F(9.25f,Sel);if(Sel&&Tr.MeasureText(Lang.T(Text),nf).Width>aw)nf=UI.F(8.5f,true);   /* em negrito, um nome comprido cabe com letra um pouco menor */
     UI.T(g,Text,nf,c,new Rectangle(UI.S(48),0,aw,Height-1));
     if(Dot!=Color.Empty)using(var b=new SolidBrush(Dot)){g.SmoothingMode=SmoothingMode.AntiAlias;g.FillEllipse(b,Width-UI.S(28),Height/2-UI.S(4),UI.S(8),UI.S(8));}}}
+/// <summary>Barra de deslocamento fina do menu lateral (aparece quando o menu não cabe na janela): arrasta-se ou clica-se na calha.</summary>
+public class SideScroll:Dbl{public int Max,Off,View;public Action<int> Moved;bool drag,hv;int grab;
+  public SideScroll(){BackColor=UI.Side;Cursor=Cursors.Default;}
+  Rectangle Thumb(){int h=Height;if(Max<=0||h<=0)return Rectangle.Empty;int th=Math.Max(UI.S(28),h*View/Math.Max(1,View+Max));int ty=(int)((long)(h-th)*Off/Max);return new Rectangle(0,ty,Width,th);}
+  protected override void OnPaint(PaintEventArgs e){var g=e.Graphics;g.Clear(BackColor);var t=Thumb();if(t.IsEmpty)return;g.SmoothingMode=SmoothingMode.AntiAlias;var r=new RectangleF(Width/2f-UI.S(2),t.Y+UI.S(2),UI.S(4),t.Height-UI.S(4));using(var b=new SolidBrush(drag||hv?UI.SideT:UI.Mut))using(var p=UI.RR(r,UI.S(2)))g.FillPath(b,p);}
+  protected override void OnMouseEnter(EventArgs e){hv=true;Invalidate();}protected override void OnMouseLeave(EventArgs e){hv=false;Invalidate();}
+  protected override void OnMouseDown(MouseEventArgs e){var t=Thumb();if(t.Contains(e.Location)){drag=true;grab=e.Y-t.Y;Capture=true;}else if(Moved!=null)Moved(Off+(e.Y<t.Y?-1:1)*Math.Max(UI.S(60),View-UI.S(40)));Invalidate();}
+  protected override void OnMouseMove(MouseEventArgs e){if(!drag||Moved==null)return;var t=Thumb();int span=Height-t.Height;if(span<=0)return;Moved((int)((long)(e.Y-grab)*Max/span));}
+  protected override void OnMouseUp(MouseEventArgs e){drag=false;Capture=false;Invalidate();}}
 /// <summary>Título de uma secção do menu lateral: clicar encolhe ou abre a secção.</summary>
 public class SideHead:Dbl{public string Title;public bool Folded;public readonly List<Nav> Items=new List<Nav>();bool hv;public SideHead(string t){Title=t;Text=t;Cursor=Cursors.Hand;BackColor=UI.Side;}
   protected override void OnMouseEnter(EventArgs e){hv=true;Invalidate();}protected override void OnMouseLeave(EventArgs e){hv=false;Invalidate();}

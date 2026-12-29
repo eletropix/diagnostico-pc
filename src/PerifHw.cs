@@ -669,8 +669,8 @@ namespace HardTest
             var s1 = Ping("1.1.1.1", 4, out p1); l.Add(new[] { "Internet (1.1.1.1)", s1, p1 ? "OK" : "Erro" });
             var s2 = Ping("8.8.8.8", 2, out p2); l.Add(new[] { "Internet (8.8.8.8)", s2, p2 ? "OK" : "Erro" });
             var sw = Stopwatch.StartNew();
-            try { var a = Dns.GetHostAddresses("eletropix.pt"); dns = a.Length > 0; l.Add(new[] { "DNS (eletropix.pt)", sw.ElapsedMilliseconds + " ms", "OK" }); }
-            catch (Exception e) { l.Add(new[] { "DNS (eletropix.pt)", e.Message, "Erro" }); }
+            try { var a = Dns.GetHostAddresses("www.microsoft.com"); dns = a.Length > 0; l.Add(new[] { "DNS (microsoft.com)", sw.ElapsedMilliseconds + " ms", "OK" }); }
+            catch (Exception e) { l.Add(new[] { "DNS (microsoft.com)", e.Message, "Erro" }); }
             try
             {
                 var rq = (HttpWebRequest)WebRequest.Create("http://www.msftconnecttest.com/connecttest.txt");

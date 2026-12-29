@@ -33,7 +33,7 @@ Na página [**Releases**](../../releases/latest), descarregue `Diagnostico_PC_1.
 
 **Dados, cliente e relatórios**
 - Cópia de segurança dos dados do cliente (com redes Wi-Fi, impressoras e chave do BitLocker) e pós-formatação (repor dados, programas base com winget).
-- Diagnóstico de entrada guiado, talão de receção, relatório final e de entrega (HTML/PDF), envio por e-mail, histórico por máquina, sugestões de upgrade e verificação do Windows 11.
+- Diagnóstico de entrada guiado, relatório final e de entrega (HTML/PDF) com o nome, contacto e logótipo da sua empresa no cabeçalho, envio por e-mail, histórico por máquina, sugestões de upgrade e verificação do Windows 11.
 - Português e inglês, tema escuro e claro.
 
 | Teste completo | Estado do Windows | Arranque e fiabilidade |

@@ -479,6 +479,7 @@ Confirme o carregador e o plano de energia	Check the charger and the power plan
 Conselho	Advice
 Consumo	Power draw
 Contacto	Contact
+Contacto (telefone, e-mail ou site)	Contact (phone, e-mail or website)
 Contas de utilizador	User accounts
 Continuar	Continue
 Continuar mesmo assim	Continue anyway
@@ -524,12 +525,14 @@ Cópia dos drivers guardada	Driver backup saved
 Cópia interrompida	Backup interrupted
 Cópia reposta	Backup restored
 DADOS E REINSTALAÇÃO	DATA AND REINSTALL
+DESTINO	DESTINATION
 DIAGNÓSTICO DO WINDOWS	WINDOWS DIAGNOSTICS
 DIFERENTES na verificação	DIFFERENT in the verification
 DISPOSIT. C/ ERRO	DEVICES W/ ERROR
 DNS (nomes	DNS (names
 DNS (nomes)	DNS (names)
 DNS fixo pouco comum	Unusual fixed DNS
+DO SISTEMA	FROM THE SYSTEM
 Dados	Data
 Dados Diagnóstico PC	Dados Diagnóstico PC
 Dados HW Test	HW Test data
@@ -687,6 +690,7 @@ Em segundo plano	Background
 Em teste	Testing
 Emparelhado (não visto agora	Paired (not seen now
 Emparelhado (não visto agora)	Paired (not seen now)
+Empresa (no cabeçalho dos relatórios)	Company (in the report header)
 Encerramento inesperado	Unexpected shutdown
 Encontrado	Found
 Encontrados	Found
@@ -749,6 +753,7 @@ Escolha uma impressora na lista	Choose a printer in the list
 Escolha uma linha e use Desativar: é o mesmo que no Gestor de Tarefas, não apaga nada e pode voltar a ativar	Choose a line and use Disable: it is the same as in Task Manager, it deletes nothing and can be enabled again
 Escolha uma pasta ou ficheiro na lista	Choose a folder or file in the list
 Escolher destino	Choose destination
+Escolher logótipo…	Choose logo…
 Escreve o espaço livre da pen, cartão ou disco USB com dados de controlo e lê-os de volta, como o H2testw. Uma pen falsificada (""1 TB"" que só tem 32 GB) devolve dados errados a partir da capacidade real. Os ficheiros que já lá estão não são tocados e os ficheiros do teste são apagados no fim. Capacidade total: o único modo que apanha as falsificadas. Rápido: só 1 GB, para ver a velocidade	Writes the free space of the flash drive, card or USB disk with control data and reads it back, like H2testw. A fake flash drive (""1 TB"" that only has 32 GB) returns wrong data beyond its real capacity. Existing files are not touched and the test files are deleted at the end. Full capacity: the only mode that catches fakes. Quick: only 1 GB, to see the speed
 Escrita	Write
 Escrita / leitura	Write / read
@@ -919,7 +924,7 @@ Imagem (impressora, câmara)	Imaging (printer, camera)
 Imagem 3D diferente da referência em	3D image different from the reference at
 Imagem do Windows (DISM	Windows image (DISM
 Imagem do Windows (DISM)	Windows image (DISM)
-Imagens	Pictures
+Imagens	Images
 Impacto medido	Measured impact
 Importantes	Important
 Importar e cópia de segurança	Import and backup
@@ -947,6 +952,7 @@ Instalado	Installed
 Instalado em	Installed on
 Instalados	Installed
 Instalar	Install
+Instalar PawnIO	Install PawnIO
 Instalar driver térmico	Install thermal driver
 Instalar escolhidos	Install selected
 Instalar pelo winget (precisa de internet	Install with winget (needs internet
@@ -1039,6 +1045,8 @@ Lista de verificação	Checklist
 Lista inicial	Default list
 Localização	Location
 Log do teste	Test log
+Logótipo	Logo
+Logótipo da empresa	Company logo
 Lê tensões, ventoinhas, dispositivos com erro e erros de hardware registados pelo Windows. Uma ventoinha a 0 RPM desde o início pode estar só desligada ou sem sensor; o aviso aparece se uma ventoinha que rodava parar ou se, com carga, o CPU aquecer 15 °C e a ventoinha não acelerar. As tensões dos sensores são aproximadas e, em muitos portáteis, não existem: confirme com o multímetro.	Reads voltages, fans, devices with errors and hardware errors logged by Windows. A fan at 0 RPM from the start may just be disconnected or have no sensor; the warning appears if a fan that was spinning stops or if, under load, the CPU heats up 15 °C and the fan does not speed up. Sensor voltages are approximate and many laptops do not have them: confirm with a multimeter.
 MATS+ (periódico	MATS+ (periodic
 MATS+ (periódico)	MATS+ (periodic)
@@ -1145,6 +1153,7 @@ No fim, a cópia é lida outra vez e comparada com o original	At the end, the ba
 No fim, feche e volte a abrir a aplicação. Continuar	At the end, close and reopen the app. Continue
 No relatório do cliente só aparecem os últimos 5 carateres	The customer report only shows the last 5 characters
 Nome	Name
+Nome da empresa	Company name
 Nome do computador	Computer name
 Nome visível	Visible name
 Nomes (DNS)	Names (DNS)
@@ -1203,6 +1212,7 @@ Não foi possível listar os controladores USB	Could not list the USB controller
 Não foi possível reabrir como administrador	Could not reopen as administrator
 Não foi possível repor os drivers	Could not restore the drivers
 Não foi possível repor: precisa de administrador	Could not restore: needs administrator
+Não foi possível usar essa imagem:	Could not use that image:
 Não foram	No
 Não foram encontrados sinais de malware nem de adware	No signs of malware or adware were found
 Não funciona corretamente	Does not work correctly
@@ -1554,6 +1564,7 @@ Rede reposta (Winsock, TCP/IP e DNS	Network reset (Winsock, TCP/IP and DNS
 Rede reposta (Winsock, TCP/IP e DNS)	Network reset (Winsock, TCP/IP and DNS)
 Redes Wi-Fi	Wi-Fi networks
 Redes Wi-Fi repostas	Wi-Fi networks restored
+Redes Wi-Fi, impressoras, lista de programas e chave do BitLocker	Wi-Fi networks, printers, list of programs and BitLocker key
 Redes visíveis	Visible networks
 Referência	Reference
 Registo	Registry
@@ -1592,6 +1603,7 @@ Remetente (opcional	Sender (optional
 Remetente (opcional)	Sender (optional)
 Remove versões antigas de atualizações (DISM StartComponentCleanup	Removes old versions of updates (DISM StartComponentCleanup
 Remove versões antigas de atualizações (DISM StartComponentCleanup)	Removes old versions of updates (DISM StartComponentCleanup)
+Remover	Remove
 Repetir o teste rápido	Repeat the quick test
 Repor	Restore
 Repor a rede? Repõe o Winsock, o TCP/IP e o DNS e pede novo endereço ao router. A ligação cai uns segundos e no fim é preciso reiniciar o PC	Reset the network? Resets Winsock, TCP/IP and DNS and asks the router for a new address. The connection drops for a few seconds and the PC must be restarted at the end
@@ -1720,6 +1732,7 @@ Sem ligação física: ligue o cabo ou o Wi-Fi (veja também a página Drivers)	
 Sem limite	No limit
 Sem microfone	No microphone
 Sem modo de administrador só é possível copiar os dados do utilizador atual. Escolha as pastas, o destino (disco externo ou pen) e carregue em Iniciar cópia	Without administrator mode only the current user's data can be copied. Choose the folders, the destination (external disk or flash drive) and press Start backup
+Sem nome nem logótipo, o relatório sai só com o nome da aplicação. Em baixo fica sempre ""Desenvolvido por EletroPix.pt"".	Without a name or logo, the report only shows the app name. ""Developed by EletroPix.pt"" always stays at the bottom.
 Sem perdas, mas com latência irregular	No losses, but with irregular latency
 Sem problemas	No problems
 Sem problemas detetados	No problems detected
@@ -1909,6 +1922,7 @@ V). Confirme com multímetro	V). Check with a multimeter
 VELOCIDADE	SPEED
 VENTOINHAS	FANS
 VERIFICADO	VERIFIED
+VERIFICAÇÃO	VERIFICATION
 VRAM reservada	Reserved VRAM
 Vai ser instalado o driver PawnIO (gratuito, usado por LibreHardwareMonitor e FanControl) através do winget do Windows	The PawnIO driver will be installed (free, used by LibreHardwareMonitor and FanControl) through Windows winget
 Valor	Value
@@ -2026,6 +2040,7 @@ acelerou	sped up
 acesso negado	access denied
 adaptador presente mas desligado ou sem driver	adapter present but off or without driver
 agendado: reinicie o PC para o fazer	scheduled: restart the PC to run it
+ainda não escolhido (botão Escolher destino…)	not chosen yet (Choose destination… button)
 ainda não há registo anterior para comparar	there is no previous record to compare yet
 ainda não repostos nesta sessão	not restored yet in this session
 ameaça	threat

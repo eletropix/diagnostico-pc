@@ -141,7 +141,7 @@ namespace HardTest
                 case "rp":
                     {
                         var ps = "$k='HKLM:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore'; $old=(Get-ItemProperty $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue).SystemRestorePointCreationFrequency; Set-ItemProperty $k -Name SystemRestorePointCreationFrequency -Value 0 -Type DWord; "
-                               + "try { Checkpoint-Computer -Description 'Antes da manutencao EletroPix' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop -WarningAction Stop; 'RP-OK' } catch { 'RP-FAIL ' + $_.Exception.Message } "
+                               + "try { Checkpoint-Computer -Description 'Antes da manutencao (Diagnostico PC)' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop -WarningAction Stop; 'RP-OK' } catch { 'RP-FAIL ' + $_.Exception.Message } "
                                + "finally { if ($null -eq $old) { Remove-ItemProperty $k -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue } else { Set-ItemProperty $k -Name SystemRestorePointCreationFrequency -Value $old -Type DWord } }";
                         Exec("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(ps)), true, out txt);
                         if (txt.Contains("RP-OK")) { res = "ponto de restauro criado"; return St.Passou; }

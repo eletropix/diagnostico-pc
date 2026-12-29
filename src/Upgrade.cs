@@ -203,65 +203,6 @@ namespace HardTest
         }
     }
 
-    /// <summary>Talão de receção: duas vias numa folha A4 (loja e cliente), com QR code.</summary>
-    public static class Talao
-    {
-        static string H(string s) { return (s ?? "").Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("\n", "<br>"); }
-
-        public static string QrText()
-        {
-            string proc = Settings.Get("processo"), cli = Settings.Get("cliente"), sn = History.Serial, eq = SysInfo.Get("Equipamento");
-            var tpl = Settings.Get("talao.qr").Trim();
-            if (tpl != "") return tpl.Replace("{processo}", Uri.EscapeDataString(proc)).Replace("{serie}", Uri.EscapeDataString(sn)).Replace("{cliente}", Uri.EscapeDataString(cli));
-            var b = new StringBuilder("EletroPix");
-            if (proc != "") b.Append("\nProcesso: " + proc);
-            if (cli != "") b.Append("\nCliente: " + cli);
-            if (eq != "") b.Append("\nEquipamento: " + eq);
-            if (sn != "") b.Append("\nN.º de série: " + sn);
-            b.Append("\nEntrada: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-            return b.ToString();
-        }
-
-        public static string Make()
-        {
-            string proc = Settings.Get("processo"), cli = Settings.Get("cliente");
-            var logo = Embedded.Bytes("logo-eletropix.png");
-            var svg = Qr.Svg(QrText());
-            var rows = new List<string[]>();
-            Action<string, string> R = (k, v) => { if (!string.IsNullOrWhiteSpace(v)) rows.Add(new[] { k, v }); };
-            R("Cliente", cli); R("Contacto", Settings.Get("contacto")); R("Equipamento", SysInfo.Get("Equipamento")); R("N.º de série", History.Serial);
-            R("Processador", SysInfo.Get("Processador")); R("Avaria indicada", Settings.Get("avaria")); R("Observações", Settings.Get("notas"));
-            var tab = string.Join("", rows.Select(r => "<tr><td>" + H(r[0]) + "</td><td>" + H(r[1]) + "</td></tr>").ToArray());
-            Func<string, string> Via = v =>
-                "<section class=\"via\"><div class=\"hd\">" + (logo == null ? "" : "<img alt=\"EletroPix\" src=\"data:image/png;base64," + Convert.ToBase64String(logo) + "\">")
-                + "<div class=\"t\"><h1>Talão de receção</h1><div class=\"sub\">" + v + "</div></div><div class=\"rt\">" + (proc == "" ? "" : "Processo<br><b class=\"pn\">" + H(proc) + "</b><br>") + "<b>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "</b></div></div>"
-                + "<div class=\"bd\"><div class=\"cols\"><table>" + tab + "</table><div class=\"qr\">" + svg + "<span>" + (proc == "" ? "Equipamento" : "Processo " + H(proc)) + "</span></div></div>"
-                + "<div class=\"acc\"><b>Entregue com:</b> <span>☐ Carregador</span><span>☐ Bateria</span><span>☐ Mala ou capa</span><span>☐ Cabos</span><span>☐ Outros: ____________________</span></div>"
-                + "<div class=\"acc\"><b>Estado à entrada:</b> <span>☐ Sem danos visíveis</span><span>☐ Riscos</span><span>☐ Ecrã partido</span><span>☐ Liga</span><span>☐ Não liga</span></div>"
-                + "<p class=\"n\">Apresente este talão para levantar o equipamento.</p><div class=\"s\"><div>Cliente</div><div>Técnico</div></div></div>"
-                + "<div class=\"ft\"><i></i>EletroPix.pt</div></section>";
-            var b = new StringBuilder();
-            b.Append("<!DOCTYPE html><html lang=\"pt-PT\"><head><meta charset=\"utf-8\"><title>Talão de receção" + (proc == "" ? "" : " — " + H(proc)) + "</title><!-- " + App.Name + " " + App.Version + " · Desenvolvido por eletropix.pt -->");
-            b.Append("<style>@page{size:A4;margin:8mm}*{box-sizing:border-box}body{font:10pt/1.4 'Segoe UI',Arial,sans-serif;color:#15181b;background:#eef2f5;margin:0;padding:18px 10px}"
-                + ".via{max-width:194mm;height:136mm;margin:0 auto;background:#fff;border:1px solid #c3ccd4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}"
-                + ".hd{background:#0b1117;color:#eef2f5;display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:4px solid #f5c02e}.hd img{height:46px}.hd .t{flex:1}.hd h1{font-size:16pt;font-weight:600;margin:0}.hd .sub{color:#8d98a3;font-size:9pt}.hd .rt{text-align:right;font-size:9pt;color:#8d98a3}.hd .rt b{color:#eef2f5}.hd .pn{font-size:15pt;color:#f5c02e}"
-                + ".bd{padding:8px 18px;flex:1;display:flex;flex-direction:column}.cols{display:flex;gap:16px;align-items:flex-start}.cols table{flex:1;border-collapse:collapse;font-size:9.5pt}td{border-bottom:1px solid #e3e8ec;padding:4px 8px 4px 0;vertical-align:top;overflow-wrap:anywhere}td:first-child{color:#59626b;width:28%}"
-                + ".qr{width:34mm;text-align:center;font-size:8pt;color:#59626b}.qr svg{width:34mm;height:34mm;display:block}"
-                + ".acc{margin-top:7px;font-size:9pt}.acc span{margin-left:12px;white-space:nowrap}.n{font-size:8.5pt;color:#59626b;margin:8px 0 0}.s{display:flex;gap:40px;margin-top:auto;padding-top:22px;font-size:9pt;color:#59626b}.s div{flex:1;border-top:1px solid #8d98a3;padding-top:4px}"
-                + ".ft{display:flex;justify-content:center;align-items:center;gap:7px;padding:6px;border-top:1px solid #c3ccd4;font-size:8.5pt;color:#ff8a00;font-weight:700}.ft i{width:7px;height:7px;border-radius:50%;background:#ff2414}"
-                + ".cut{max-width:194mm;margin:10px auto;border-top:1.5px dashed #8d98a3;text-align:center;line-height:0}.cut span{background:#eef2f5;padding:0 8px;color:#8d98a3;font-size:11pt}"
-                + ".bar{max-width:194mm;margin:0 auto 10px;display:flex;justify-content:flex-end}button{font:600 10pt 'Segoe UI',Arial;padding:9px 18px;border-radius:6px;border:1px solid #f5c02e;background:#f5c02e;color:#0b1117;cursor:pointer}"
-                + "@media print{.bar{display:none}body{background:#fff;padding:0}.cut span{background:#fff}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>");
-            b.Append("<div class=\"bar\"><button onclick=\"print()\">Imprimir</button></div>" + Via("Via da loja") + "<div class=\"cut\"><span>✂</span></div>" + Via("Via do cliente") + "</body></html>");
-            var dir = Path.Combine(App.Docs, "Talões"); Directory.CreateDirectory(dir);
-            var safe = new string((proc == "" ? "" : proc + "_").Select(c => char.IsLetterOrDigit(c) || c == '-' || c == '_' ? c : '_').ToArray());
-            var f = Path.Combine(dir, "Talao_" + safe + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".html");
-            File.WriteAllText(f, Lang.Html(b.ToString()), new UTF8Encoding(true));
-            Log.Add("INFO", "Talão", "Guardado em " + f);
-            return f;
-        }
-    }
-
     /// <summary>Gerador de QR code (modo byte, correção M, versões 1 a 20), segundo a norma ISO/IEC 18004.</summary>
     public static class Qr
     {

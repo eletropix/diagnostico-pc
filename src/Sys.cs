@@ -4,6 +4,9 @@ public static class App{
   public const string Name="Diagnóstico PC",Version="1.0";
   /// <summary>Nome antigo (até à mudança para "Diagnóstico PC"): as pastas com esse nome passam para o novo na primeira abertura.</summary>
   public const string OldName="EletroPix HW Test";
+  static int bat=-1;
+  /// <summary>O equipamento tem bateria (portátil, tablet)? Num PC fixo a página e a etapa da bateria ficam escondidas.</summary>
+  public static bool HasBattery(){if(bat<0){bool r;try{if(Wmi.C("Win32_Battery").Count>0)r=true;else{var s=System.Windows.Forms.SystemInformation.PowerStatus.BatteryChargeStatus;r=(s&System.Windows.Forms.BatteryChargeStatus.NoSystemBattery)==0&&s!=System.Windows.Forms.BatteryChargeStatus.Unknown;}}catch{r=true;}bat=r?1:0;}return bat==1;}
   /// <summary>Pasta "base\Name"; se só existir a do nome antigo, muda-lhe o nome (se estiver em uso, continua a usar a antiga).</summary>
   public static string Folder(string b,string name,string old){var n=Path.Combine(b,name);var o=Path.Combine(b,old);if(!Directory.Exists(n)&&Directory.Exists(o)){try{Directory.Move(o,n);}catch{}if(!Directory.Exists(n))return o;}return n;}
   /* autoteste: HT_DEMO=F injeta erros para confirmar que sao detetados */
@@ -26,6 +29,24 @@ public static class Log{
     if(file!=null)try{File.AppendAllText(file,string.Format("{0:yyyy-MM-dd HH:mm:ss}\t{1}\t{2}\t{3}\r\n",l.T,lvl,src,msg),Encoding.UTF8);}catch{}}}
   public static LogLine[] All(){lock(L)return L.ToArray();}
   public static LogLine Last(){lock(L)return L.Count==0?null:L[L.Count-1];}
+}
+/// <summary>Dados da empresa que usa a aplicação (Definições > Empresa): aparecem no cabeçalho dos relatórios. Sem eles, o relatório sai só com o nome da aplicação.</summary>
+public static class Company{
+  public static string Name{get{return Settings.Get("emp.nome").Trim();}}
+  public static string Contact{get{return Settings.Get("emp.contacto").Trim();}}
+  public static string LogoFile{get{return Path.Combine(App.Data,"logotipo.png");}}
+  public static byte[] Logo(){try{return File.Exists(LogoFile)?File.ReadAllBytes(LogoFile):null;}catch{return null;}}
+  /// <summary>Copia a imagem escolhida para a pasta da aplicação, em PNG, com no máximo 480 × 200 píxeis.</summary>
+  public static void SetLogo(string src){using(var im=System.Drawing.Image.FromFile(src)){double k=Math.Min(1.0,Math.Min(480.0/im.Width,200.0/im.Height));int w=Math.Max(1,(int)(im.Width*k)),h=Math.Max(1,(int)(im.Height*k));using(var b=new System.Drawing.Bitmap(w,h))using(var g=System.Drawing.Graphics.FromImage(b)){g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;g.DrawImage(im,0,0,w,h);Directory.CreateDirectory(App.Data);b.Save(LogoFile,System.Drawing.Imaging.ImageFormat.Png);}}}
+  public static void ClearLogo(){try{if(File.Exists(LogoFile))File.Delete(LogoFile);}catch{}}
+  static string H(string s){return System.Net.WebUtility.HtmlEncode(s??"");}
+  /// <summary>Logótipo para o cabeçalho escuro dos relatórios (num fundo claro, para se ver qualquer logótipo).</summary>
+  public static string Img(){var l=Logo();return l==null?"":"<img class=\"lg\" alt=\""+H(Name)+"\" src=\"data:image/png;base64,"+Convert.ToBase64String(l)+"\">";}
+  /// <summary>Nome da empresa antes do subtítulo ("Loja X · ").</summary>
+  public static string Pre(){return Name==""?"":"<b class=\"co\">"+H(Name)+"</b> · ";}
+  /// <summary>Contacto, por baixo da data, à direita.</summary>
+  public static string Right(){return Contact==""?"":"<br>"+H(Contact);}
+  public const string Css=".hd img.lg{background:#fff;border-radius:8px;padding:5px 8px;max-height:64px;max-width:230px}.hd .co{color:#eef2f5;font-weight:600}";
 }
 public static class Settings{
   static readonly Dictionary<string,string> D=new Dictionary<string,string>();static string F{get{return Path.Combine(App.Data,"definicoes.txt");}}

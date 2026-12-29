@@ -122,8 +122,12 @@ namespace HardTest
         readonly Dictionary<string, TextBox> tb = new Dictionary<string, TextBox>();
         readonly List<Label> lbs = new List<Label>();
         readonly CheckBox on = new CheckBox(), tls = new CheckBox(), fail = new CheckBox(), pdf = new CheckBox();
-        readonly Label qrL = new Label();
-        readonly TextBox qrT = new TextBox();
+        // empresa que usa a aplicação: nome, contacto e logótipo no cabeçalho dos relatórios
+        readonly BoxP emp = new BoxP("Empresa (no cabeçalho dos relatórios)");
+        readonly Label enL = new Label(), ecL = new Label(), elL = new Label(), eHelp = new Label();
+        readonly TextBox enT = new TextBox(), ecT = new TextBox();
+        readonly PictureBox elP = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BackColor = System.Drawing.Color.White };
+        readonly Btn elB, elX;
         readonly Btn save, test;
         readonly Label st = new Label(), help = new Label();
         static readonly string[][] F = { new[] { "mail.host", "Servidor SMTP" }, new[] { "mail.port", "Porta" }, new[] { "mail.user", "Utilizador" }, new[] { "mail.pass", "Palavra-passe" }, new[] { "mail.from", "Remetente (opcional)" }, new[] { "mail.to", "Enviar para (separe com vírgulas)" } };
@@ -161,11 +165,20 @@ namespace HardTest
             pack = new Btn("Pacote de diagnóstico", (o, e) => Pack());
             toolTxt.Font = UI.F(8.75f); toolTxt.ForeColor = UI.Mut; toolTxt.BackColor = UI.Card;
             toolTxt.Text = "Driver térmico: sem ele não há temperatura do CPU nem tensões da motherboard (alguns portáteis ASUS, Acer, Lenovo, Dell e HP dão a temperatura pelo fabricante).\n\nPacote de diagnóstico: junta num zip as leituras dos sensores, as interfaces do fabricante e o registo de hoje, para analisar um equipamento que a aplicação não lê bem.";
-            qrL.Text = "Ligação no QR do talão (opcional; {processo} = n.º do processo)"; qrL.AutoSize = true; qrL.Font = UI.F(8.5f); qrL.ForeColor = UI.Mut; qrL.BackColor = UI.Card;
-            qrT.Font = UI.F(9.5f); qrT.BorderStyle = BorderStyle.FixedSingle; qrT.Text = Settings.Get("talao.qr");
-            qrT.TextChanged += (o, e) => Settings.Set("talao.qr", qrT.Text.Trim());
-            tools.Controls.AddRange(new Control[] { drv, pack, toolTxt, qrL, qrT });
-            Controls.Add(mail); Controls.Add(info); Controls.Add(tools);
+            tools.Controls.AddRange(new Control[] { drv, pack, toolTxt });
+            foreach (var l in new[] { enL, ecL, elL }) { l.AutoSize = true; l.Font = UI.F(8.5f); l.ForeColor = UI.Mut; l.BackColor = UI.Card; }
+            enL.Text = "Nome da empresa"; ecL.Text = "Contacto (telefone, e-mail ou site)"; elL.Text = "Logótipo";
+            foreach (var t in new[] { enT, ecT }) { t.Font = UI.F(9.5f); t.BorderStyle = BorderStyle.FixedSingle; }
+            enT.Text = Settings.Get("emp.nome"); ecT.Text = Settings.Get("emp.contacto");
+            enT.TextChanged += (o, e) => Settings.Set("emp.nome", enT.Text.Trim());
+            ecT.TextChanged += (o, e) => Settings.Set("emp.contacto", ecT.Text.Trim());
+            elB = new Btn("Escolher logótipo…", (o, e) => PickLogo());
+            elX = new Btn("Remover", (o, e) => { Company.ClearLogo(); ShowLogo(); });
+            eHelp.Font = UI.F(8.5f); eHelp.ForeColor = UI.Mut; eHelp.BackColor = UI.Card;
+            eHelp.Text = "Sem nome nem logótipo, o relatório sai só com o nome da aplicação. Em baixo fica sempre \"Desenvolvido por EletroPix.pt\".";
+            emp.Controls.AddRange(new Control[] { enL, enT, ecL, ecT, elL, elP, elB, elX, eHelp });
+            ShowLogo();
+            Controls.Add(mail); Controls.Add(emp); Controls.Add(info); Controls.Add(tools);
         }
 
         void Save(bool msg)
@@ -182,6 +195,24 @@ namespace HardTest
             Settings.Set("mail.when", fail.Checked ? "fail" : "all");
             if (tb["mail.pass"].Text != "") tb["mail.pass"].Text = "••••••••";
             if (msg) St(on.Checked && !Mailer.Enabled ? "Guardado, mas falta o servidor ou o destinatário." : "Guardado.", false);
+        }
+
+        void ShowLogo()
+        {
+            var old = elP.Image; elP.Image = null; if (old != null) old.Dispose();
+            var b = Company.Logo();
+            if (b != null) try { using (var ms = new MemoryStream(b)) elP.Image = new System.Drawing.Bitmap(System.Drawing.Image.FromStream(ms)); } catch { }
+            elX.Enabled = b != null;
+        }
+
+        void PickLogo()
+        {
+            using (var d = new OpenFileDialog { Filter = Lang.T("Imagens") + " (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = Lang.T("Logótipo da empresa") })
+            {
+                if (d.ShowDialog(FindForm()) != DialogResult.OK) return;
+                try { Company.SetLogo(d.FileName); ShowLogo(); }
+                catch (Exception e) { Msg.Show(FindForm(), "Não foi possível usar essa imagem: " + e.Message, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            }
         }
 
         void St(string s, bool bad) { st.Text = s; st.ForeColor = bad ? UI.Red : UI.Mut; }
@@ -224,8 +255,7 @@ namespace HardTest
             help.SetBounds(UI.S(14), UI.S(36), info.Width - UI.S(28), info.Height - UI.S(46));
             tools.SetBounds(info.Left, info.Bottom + g, info.Width, th);
             drv.Location = new Point(UI.S(14), UI.S(38)); pack.Location = new Point(drv.Right + UI.S(8), UI.S(38));
-            qrL.Location = new Point(UI.S(14), drv.Bottom + UI.S(12)); qrT.SetBounds(UI.S(14), drv.Bottom + UI.S(31), tools.Width - UI.S(28), UI.S(24));
-            toolTxt.SetBounds(UI.S(14), qrT.Bottom + UI.S(10), tools.Width - UI.S(28), tools.Height - qrT.Bottom - UI.S(18));
+            toolTxt.SetBounds(UI.S(14), drv.Bottom + UI.S(12), tools.Width - UI.S(28), tools.Height - drv.Bottom - UI.S(20));
             int x = UI.S(14), cw = lw - UI.S(28), yy = UI.S(40), half = (cw - UI.S(12)) / 2;
             on.Location = new Point(x, yy); yy += UI.S(32);
             for (int i = 0; i < F.Length; i++)
@@ -239,7 +269,17 @@ namespace HardTest
             tls.Location = new Point(x, yy); fail.Location = new Point(x + half + UI.S(12), yy); yy += UI.S(30);
             pdf.Location = new Point(x, yy); yy += UI.S(36);
             save.Location = new Point(x, yy); test.Location = new Point(save.Right + UI.S(8), yy); yy += UI.S(44);
-            st.SetBounds(x, yy, cw, UI.S(60));
+            st.SetBounds(x, yy, cw, UI.S(40)); yy += UI.S(44);
+            // a caixa do e-mail fica só com a altura do conteúdo; por baixo, a da empresa
+            if (yy + g + UI.S(196) > h) yy = h - UI.S(196) - g;
+            mail.Height = yy; emp.SetBounds(m, y + yy + g, lw, h - yy - g);
+            int ex = UI.S(14), ew = lw - UI.S(28), eh2 = (ew - UI.S(12)) / 2, ey = UI.S(38);
+            enL.Location = new Point(ex, ey); enT.SetBounds(ex, ey + UI.S(19), eh2, UI.S(24));
+            ecL.Location = new Point(ex + eh2 + UI.S(12), ey); ecT.SetBounds(ex + eh2 + UI.S(12), ey + UI.S(19), eh2, UI.S(24));
+            ey += UI.S(54); elL.Location = new Point(ex, ey);
+            elP.SetBounds(ex, ey + UI.S(19), UI.S(150), UI.S(56));
+            elB.Location = new Point(elP.Right + UI.S(12), ey + UI.S(19)); elX.Location = new Point(elB.Right + UI.S(8), ey + UI.S(19));
+            eHelp.SetBounds(elP.Right + UI.S(12), elB.Bottom + UI.S(6), ew - UI.S(162), UI.S(40));
         }
     }
 }

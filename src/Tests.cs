@@ -314,6 +314,7 @@ public class FullTest:HwTest{
   protected override void Run(){int f=Mode;int[] c={2,10,30},r={3,10,30},g={2,8,20},vr={2,8,20};if(App.Dev!="")c=r=g=vr=new[]{1,1,1};
     string[] pn={"Rápido","Completo","Caça"};
     sp=new List<Sp>{new Sp{N="Motherboard e dispositivos",K="board",Min=1},new Sp{N="Saúde da bateria",K="bat",Min=5},new Sp{N="CPU",K="cpu",Min=c[f]},new Sp{N="Memória ("+pn[f]+")",K="ram",M=f,Min=r[f],Cfg=t=>SetO(t,"pass",v=>(int)v==0)},new Sp{N="Núcleo da GPU",K="gpu",M=2,Min=g[f]},new Sp{N="VRAM ("+(f==2?"Caça-BSOD":pn[f])+")",K="gpu",M=1,Min=vr[f],Cfg=t=>SetO(t,"prof",v=>(int)v==f)},new Sp{N="Disco (leitura)",K="disk",M=0,Min=0}};
+    if(!App.HasBattery())sp.RemoveAll(x=>x.K=="bat");   /* PC fixo: sem etapa da bateria */
     if(f>0){sp.Add(new Sp{N="Disco (escrita 1 GB)",K="disk",M=2});sp.Add(new Sp{N="Disco (autoteste SMART)",K="disk",M=3});}
     if(f==2)sp.Add(new Sp{N="Hard Stress GPU (5 min)",K="gpu",M=4,Min=App.Dev!=""?1:5,Cfg=t=>{SetO(t,"scene",v=>(int)v==3);SetO(t,"win",v=>(int)v==0);}});
     double w=sp.Sum(x=>Math.Max(1.0,x.K=="bat"?.3:x.Min)),dn=0;Rows();

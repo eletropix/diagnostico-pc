@@ -15,7 +15,8 @@ PRIMEIRA UTILIZAÇÃO
    administrador".
 2. O programa não tem assinatura digital, por isso o SmartScreen pode avisar.
 3. Para ver a temperatura do CPU e as tensões, instale o driver PawnIO
-   (Definições > Ferramentas > "Instalar driver térmico", ou https://pawnio.eu)
+   (botão "Instalar PawnIO" no Início, Definições > Ferramentas > "Instalar
+   driver térmico", ou https://pawnio.eu)
    e volte a abrir a aplicação. Sem ele, muitos portáteis ASUS, Acer, Lenovo,
    Dell e HP dão a temperatura e as ventoinhas pela interface do fabricante
    (WMI), e o Windows dá as zonas térmicas ACPI (só contam como temperatura
@@ -29,7 +30,9 @@ Organizado pela ordem do trabalho: Testes de hardware (o Teste completo em
 primeiro), Diagnóstico do Windows, Reparar e otimizar, Dados e reinstalação,
 Cliente e relatórios e Aplicação. Clique no título de uma secção para a
 encolher ou abrir (fica guardado); ao abrir uma página de uma secção
-encolhida, ela abre sozinha. A página Bateria só aparece se houver bateria.
+encolhida, ela abre sozinha. A página Bateria (e o passo da bateria no Teste
+completo) só aparece se houver bateria. Com a janela pequena, o menu desce com
+a roda do rato ou com a barra fina à direita.
 O resultado do teste de memória do Windows ao arranque aparece no Estado do
 Windows, nos detalhes da Memória e no relatório.
 
@@ -321,9 +324,11 @@ ficheiro) e relatorio.txt. No fim, a cópia é lida outra vez do disco e
 comparada com o original. Ficheiros abertos noutros programas não são
 copiados (feche o Outlook e os browsers); os que só estão na nuvem (OneDrive)
 ficam de fora. As palavras-passe dos browsers não são copiadas.
-Com a opção ligada (por omissão) guarda também, na pasta Sistema, as redes
-Wi-Fi com as palavras-passe EM TEXTO, a lista de impressoras e a lista de
-programas instalados. "Repor redes Wi-Fi" volta a instalá-las no PC novo.
+A página está dividida em O que copiar (Utilizadores, Pastas, Do sistema),
+Verificação e Destino.
+Com a opção Do sistema ligada (por omissão) guarda também, na pasta Sistema,
+as redes Wi-Fi com as palavras-passe EM TEXTO, a lista de impressoras, a lista
+de programas instalados e a chave do BitLocker. "Repor redes Wi-Fi" volta a instalá-las no PC novo.
 Apague a pasta Sistema depois de entregar o equipamento.
 
 PÓS-FORMATAÇÃO
@@ -343,13 +348,13 @@ Para depois de instalar o Windows:
   Chrome, Firefox, 7-Zip, VLC, Acrobat Reader e AnyDesk; "Editar lista" para
   acrescentar outros (ID do winget). Os já instalados aparecem como tal.
 
-RECEÇÃO
-- Início > "Talão de receção": folha A4 com a via da loja e a via do cliente
-  (cliente, contacto, processo, equipamento, n.º de série, avaria, acessórios
-  entregues, estado à entrada, assinaturas) e um QR code. O QR leva os dados do
-  processo; em Definições > Ferramentas pode pôr uma ligação, por exemplo
-  https://eletropix.pt/estado?p={processo}. Os talões ficam em
-  Documentos\Diagnóstico PC\Talões.
+EMPRESA NOS RELATÓRIOS
+Definições > Empresa: nome, contacto (telefone, e-mail ou site) e logótipo da
+sua loja. Aparecem no cabeçalho dos relatórios de diagnóstico e de entrega.
+Sem nada preenchido, o cabeçalho só tem o nome da aplicação. Em baixo fica
+sempre "Desenvolvido por EletroPix.pt".
+
+GARANTIA
 - Início > "Garantia": abre a página de garantia do fabricante (Dell, Lenovo,
   HP, ASUS, Acer, MSI, Surface, Samsung, Huawei, Apple, Dynabook, Medion) e
   copia o número de série (na Dell já vai na ligação).

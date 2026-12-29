@@ -636,8 +636,8 @@ namespace HardTest
         readonly Grid grid = new Grid();
         readonly TextBox tx = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, WordWrap = true, BorderStyle = BorderStyle.None, Font = new Font("Consolas", 9f) };
         readonly List<CheckBox> users = new List<CheckBox>(), cats = new List<CheckBox>();
-        readonly CheckBox verify = new CheckBox { Text = "Verificar a cópia no fim (lê tudo outra vez)", AutoSize = true }, extra = new CheckBox { Text = "Também redes Wi-Fi, impressoras, lista de programas e chave do BitLocker", AutoSize = true };
-        readonly Label lu = new Label { Text = "UTILIZADORES", AutoSize = true }, lc = new Label { Text = "PASTAS", AutoSize = true }, ld = new Label { AutoEllipsis = true };
+        readonly CheckBox verify = new CheckBox { Text = "Verificar a cópia no fim (lê tudo outra vez)", AutoSize = true }, extra = new CheckBox { Text = "Redes Wi-Fi, impressoras, lista de programas e chave do BitLocker", AutoSize = false, CheckAlign = ContentAlignment.TopLeft, TextAlign = ContentAlignment.TopLeft };
+        readonly Label lu = new Label { Text = "UTILIZADORES", AutoSize = true }, lc = new Label { Text = "PASTAS", AutoSize = true }, ls = new Label { Text = "DO SISTEMA", AutoSize = true }, lv = new Label { Text = "VERIFICAÇÃO", AutoSize = true }, lt = new Label { Text = "DESTINO", AutoSize = true }, ld = new Label { AutoEllipsis = true };
         readonly Bar bar = new Bar();
         int ver = -1; bool started;
 
@@ -650,11 +650,11 @@ namespace HardTest
             go = new Btn("Iniciar cópia", (o, e) => Go()).Primary();
             wifi = new Btn("Repor redes Wi-Fi", (o, e) => { using (var d = new FolderBrowserDialog { Description = Lang.T("Pasta da cópia com as redes Wi-Fi (Copia_…\\Sistema\\Redes Wi-Fi):"), SelectedPath = Backup.Root != "" ? Backup.Root : Backup.Dest, ShowNewFolderButton = false }) if (d.ShowDialog(FindForm()) == DialogResult.OK) { var dd = d.SelectedPath; nt.Text = "A repor as redes Wi-Fi…"; ThreadPool.QueueUserWorkItem(_ => { var r = Backup.RestoreWifi(dd); try { BeginInvoke(new Action(() => Msg.Show(FindForm(), r, MessageBoxButtons.OK, MessageBoxIcon.Information))); } catch { } }); } });
             Controls.AddRange(new Control[] { calc, dest, open, wifi, go, nt, left, right, con });
-            foreach (var l in new[] { lu, lc }) { l.Font = UI.F(7.75f, true); l.ForeColor = UI.Mut; l.BackColor = UI.Card; left.Controls.Add(l); }
+            foreach (var l in new[] { lu, lc, ls, lv, lt }) { l.Font = UI.F(7.75f, true); l.ForeColor = UI.Mut; l.BackColor = UI.Card; left.Controls.Add(l); }
             ld.Font = UI.F(8.5f); ld.ForeColor = UI.Ink; ld.BackColor = UI.Card; left.Controls.Add(ld);
             foreach (var p in Backup.Profiles()) { var u = p[0]; var c = Cb(u + "   (" + p[1] + ")", Settings.Get("bak.u." + u, "1") == "1"); c.CheckedChanged += (o, e) => { Settings.Set("bak.u." + u, c.Checked ? "1" : "0"); ver = -1; }; users.Add(c); }
             for (int i = 0; i < Backup.Cats.Length; i++) { int k = i; var c = Cb(Backup.Cats[i], Settings.Get("bak.c." + i, i == 5 ? "0" : "1") == "1"); c.CheckedChanged += (o, e) => { Settings.Set("bak.c." + k, c.Checked ? "1" : "0"); ver = -1; }; cats.Add(c); }
-            verify.Checked = Settings.Get("bak.verify", "1") == "1"; verify.Font = UI.F(9f, true); verify.ForeColor = UI.Ink; verify.BackColor = UI.Card; verify.FlatStyle = FlatStyle.Flat; verify.CheckedChanged += (o, e) => Settings.Set("bak.verify", verify.Checked ? "1" : "0"); left.Controls.Add(verify);
+            verify.Checked = Settings.Get("bak.verify", "1") == "1"; verify.Font = UI.F(9f); verify.ForeColor = UI.Ink; verify.BackColor = UI.Card; verify.FlatStyle = FlatStyle.Flat; verify.CheckedChanged += (o, e) => Settings.Set("bak.verify", verify.Checked ? "1" : "0"); left.Controls.Add(verify);
             extra.Checked = Settings.Get("bak.extra", "1") == "1"; extra.Font = UI.F(9f); extra.ForeColor = UI.Ink; extra.BackColor = UI.Card; extra.FlatStyle = FlatStyle.Flat; extra.CheckedChanged += (o, e) => Settings.Set("bak.extra", extra.Checked ? "1" : "0"); left.Controls.Add(extra);
             left.Controls.Add(bar);
             right.Controls.Add(grid);
@@ -697,13 +697,32 @@ namespace HardTest
             nt.SetBounds(m, y, w, UI.S(48)); y += UI.S(48) + g;
             int h = Height - y - UI.S(14), lw = Math.Min(UI.S(400), (int)(w * .36));
             left.SetBounds(m, y, lw, h);
-            int yy = UI.S(36), st = Math.Max(UI.S(20), Math.Min(UI.S(25), (h - UI.S(170)) / Math.Max(1, users.Count + cats.Count)));
+            int cw = lw - UI.S(28);
+            int eh = Tr.MeasureText(Lang.T(extra.Text), extra.Font, new Size(cw - UI.S(20), 0), TextFormatFlags.WordBreak).Height + UI.S(4);
+            // espaço fixo (títulos, sistema, verificação, destino, barra); se as pastas não cabem numa coluna, vão para duas
+            int fix = UI.S(36 + 18 + 8 + 18 + 8 + 18 + 6 + 10 + 18 + 26 + 10 + 54 + 28) + Math.Max(UI.S(22), eh);
+            bool two = h - fix < (users.Count + cats.Count) * UI.S(20) && cats.Count > 1;
+            int rows = users.Count + (two ? (cats.Count + 1) / 2 : cats.Count);
+            int yy = UI.S(36), st = Math.Max(UI.S(20), Math.Min(UI.S(25), (h - fix) / Math.Max(1, rows)));
             lu.Location = new Point(UI.S(14), yy); yy += UI.S(18);
-            foreach (var c in users) { c.Location = new Point(UI.S(14), yy); c.MaximumSize = new Size(lw - UI.S(28), 0); yy += st; }
+            foreach (var c in users) { c.Location = new Point(UI.S(14), yy); c.MaximumSize = new Size(cw, 0); yy += st; }
             yy += UI.S(8); lc.Location = new Point(UI.S(14), yy); yy += UI.S(18);
-            foreach (var c in cats) { c.Location = new Point(UI.S(14), yy); yy += st; }
-            yy += UI.S(8); verify.Location = new Point(UI.S(14), yy); yy += UI.S(24); extra.Location = new Point(UI.S(14), yy); extra.MaximumSize = new Size(lw - UI.S(28), 0);
-            ld.SetBounds(UI.S(14), h - UI.S(62), lw - UI.S(28), UI.S(36));
+            int c1 = (cw - UI.S(8)) * 11 / 20, c2 = cw - UI.S(8) - c1, cy = yy;
+            for (int i = 0; i < cats.Count; i++)
+            {
+                var c = cats[i];
+                if (two) { int col = i % 2; c.AutoSize = false; c.MaximumSize = Size.Empty; c.SetBounds(UI.S(14) + col * (c1 + UI.S(8)), cy, col == 0 ? c1 : c2, UI.S(20)); if (col == 1 || i == cats.Count - 1) cy += st; }
+                else { c.AutoSize = true; c.MaximumSize = new Size(cw, 0); c.Location = new Point(UI.S(14), cy); cy += st; }
+            }
+            yy = cy;
+            // o que copiar (utilizadores, pastas, sistema) separado da verificação e do destino
+            yy += UI.S(8); ls.Location = new Point(UI.S(14), yy); yy += UI.S(18);
+            extra.SetBounds(UI.S(14), yy, cw, Math.Max(UI.S(22), eh)); yy = extra.Bottom + UI.S(6);
+            yy += UI.S(10); lv.Location = new Point(UI.S(14), yy); yy += UI.S(18);
+            verify.Location = new Point(UI.S(14), yy); yy += UI.S(26);
+            // destino a meio do espaço que sobra até à barra
+            int dh = UI.S(18) + UI.S(36), bot = h - UI.S(28), dy = Math.Max(yy + UI.S(10), yy + (bot - yy - dh) / 2);
+            lt.Location = new Point(UI.S(14), dy); ld.SetBounds(UI.S(14), dy + UI.S(18), cw, UI.S(36));
             bar.SetBounds(UI.S(14), h - UI.S(20), lw - UI.S(28), UI.S(7));
             int rx = m + lw + g, rw = w - lw - g, gh = Math.Max(UI.S(150), (int)(h * .62));
             right.SetBounds(rx, y, rw, gh); grid.SetBounds(UI.S(8), UI.S(8), rw - UI.S(16), gh - UI.S(16));
@@ -720,7 +739,7 @@ namespace HardTest
             foreach (var c in users.Concat(cats).Concat(new[] { verify, extra })) c.Enabled = !copying;
             calc.Enabled = dest.Enabled = !run;
             long sel = Backup.Selected(), free = Backup.Dest == "" ? -1 : Fs.Free(Backup.Dest);
-            var ds = Backup.Dest == "" ? "Destino: ainda não escolhido" : "Destino: " + Backup.Dest + (free >= 0 ? "  ·  " + Fmt.Bytes(free) + " livres" : "");
+            var ds = Backup.Dest == "" ? "ainda não escolhido (botão Escolher destino…)" : Backup.Dest + (free >= 0 ? "  ·  " + Fmt.Bytes(free) + " livres" : "");
             if (ld.Text != ds) ld.Text = ds;
             ld.ForeColor = Backup.Dest != "" && free >= 0 && free < sel ? UI.Red : UI.Ink;
             string s; Color f1 = UI.P2, f2 = UI.Acc;
@@ -777,11 +796,10 @@ namespace HardTest
             string cli = Settings.Get("cliente"), proc = Settings.Get("processo");
             History.Rec now = null, rec0 = null;
             try { now = History.Make(tests, res); now.Kind = "entrega"; rec0 = History.Reception(proc); } catch (Exception e) { Log.Add("AVISO", "Histórico", e.Message); }
-            var logo = Embedded.Bytes("logo-eletropix.png");
             var b = new StringBuilder();
             b.Append("<!DOCTYPE html><html lang=\"pt-PT\"><head><meta charset=\"utf-8\"><meta name=\"ep-cliente\" content=\"" + H(cli) + "\"><meta name=\"ep-resultado\" content=\"" + H("Entrega · " + res) + "\"><title>Relatório de entrega" + (cli == "" ? "" : " — " + H(cli)) + "</title><!-- " + App.Name + " " + App.Version + " · Desenvolvido por eletropix.pt -->");
             b.Append(Report.Css + "<style>.wk{white-space:pre-line;border:1px solid #c3ccd4;border-left:5px solid #0c7d40;border-radius:8px;padding:10px 14px;font-size:10pt}.up{color:#0c7d40;font-weight:600}.dn{color:#ff2414;font-weight:600}</style></head><body><div class=\"bar\"><button onclick=\"print()\">Imprimir ou guardar em PDF</button></div><div class=\"pg\">");
-            b.Append("<div class=\"hd\">" + (logo == null ? "" : "<img alt=\"EletroPix\" src=\"data:image/png;base64," + Convert.ToBase64String(logo) + "\">") + "<div class=\"t\"><h1>Relatório de entrega</h1><div class=\"sub\">Trabalho realizado e comparação com a receção · " + H(App.Name) + " " + App.Version + "</div></div><div class=\"rt\"><b>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "</b>" + (proc == "" ? "" : "<br>Processo <b>" + H(proc) + "</b>") + "<br><a href=\"https://eletropix.pt\">eletropix.pt</a></div></div><div class=\"bd\">");
+            b.Append("<div class=\"hd\">" + Company.Img() + "<div class=\"t\"><h1>Relatório de entrega</h1><div class=\"sub\">" + Company.Pre() + "Trabalho realizado e comparação com a receção · " + H(App.Name) + " " + App.Version + "</div></div><div class=\"rt\"><b>" + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "</b>" + (proc == "" ? "" : "<br>Processo <b>" + H(proc) + "</b>") + Company.Right() + "</div></div><div class=\"bd\">");
             b.Append("<div class=\"r " + (st == "" ? "Passou" : st) + "\"><span>" + res + "</span><small>" + H(SysInfo.Get("Equipamento")) + (History.Serial == "" ? "" : " · n.º de série " + H(History.Serial)) + "</small></div>");
             var cl = new List<string[]>();
             foreach (var k in new[] { new[] { "cliente", "Cliente" }, new[] { "contacto", "Contacto" }, new[] { "processo", "N.º do processo" }, new[] { "avaria", "Avaria indicada" } }) if (Settings.Get(k[0]) != "") cl.Add(new[] { k[1], Settings.Get(k[0]) });
