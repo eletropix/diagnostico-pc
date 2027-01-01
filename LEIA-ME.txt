@@ -439,7 +439,7 @@ ASPETO
   app and its reports to English.
 
 COMPONENTES DE TERCEIROS
-LibreHardwareMonitorLib 0.9.6 (MPL 2.0, texto em Codigo-fonte\libs\MPL-2.0.txt;
+LibreHardwareMonitorLib 0.9.6 (MPL 2.0, texto em MPL-2.0.txt;
 código em github.com/LibreHardwareMonitor/LibreHardwareMonitor) e as bibliotecas
 de que depende: HidSharp, RAMSPDToolkit, DiskInfoToolkit, BlackSharp.Core e
 System.* da Microsoft. Cada uma mantém a sua própria licença.
@@ -447,7 +447,9 @@ smartctl 7.5 (smartmontools, GPL-2.0), incluído no .exe e executado como
 programa separado; código e licença em www.smartmontools.org.
 Layout e método do Teste de Teclado e Rato (EletroPix, licença MIT).
 
-COMPILAR (Codigo-fonte)
-- Windows com o .NET SDK instalado:
+CÓDIGO-FONTE E COMPILAR
+- O código está em https://github.com/eletropix/diagnostico-pc (licença MIT,
+  ver LICENSE). Lista completa dos componentes em THIRD-PARTY.md.
+- Windows com o .NET SDK instalado, na pasta do código:
   powershell -ExecutionPolicy Bypass -File build.ps1
-  O executável fica em Codigo-fonte\out\.
+  O executável fica em out\.
